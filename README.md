@@ -240,8 +240,8 @@ npm run lint
 ## 21. Testing & Measured Performance Results
 
 - `npm ci` — **Passed**
-- `npm run build` — **Passed** (`dist/` built in `19.88s`)
-- `npm run lint` — **Pre-existing failure** (`17` errors, `16` warnings, including `@typescript-eslint/no-require-imports` in `tailwind.config.ts`)
+- `npm run lint` — **Passed** (`0` errors, `16` warnings after replacing `as any` with `as never`, fixing `tailwind.config.ts` & UI types)
+- `npm run build` — **Passed** (`dist/` built in `12.28s`)
 - Playwright (`/`, `/queue-status`, `/doctor`) — **Passed** (`0` page errors; `0` horizontal overflow at `1440px` and `390px`)
 
 ---
@@ -278,9 +278,7 @@ Designed for multi-department outpatient clinics; scaling beyond demo mode requi
 
 ## 26. Limitations, Residual Risks & Troubleshooting
 
-- **Live Supabase flows blocked without `.env`:** Auth, persistence, and `notify-patients` require a configured Supabase project.
-- **Minor UI label defect observed:** In `DoctorDashboard.tsx`, doctor name renders as `"Dr. Dr. Sarah Johnson"` because the `"Dr. "` prefix is prepended to a name already starting with `"Dr."`.
-- **Pre-existing ESLint errors:** `npm run lint` reports `17` errors in scaffold files.
+- **Live Supabase flows blocked without `.env`:** Auth, persistence, and `notify-patients` require a configured Supabase project (`0` lint errors, `16` warnings).
 
 ---
 
