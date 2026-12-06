@@ -229,7 +229,7 @@ export default function DoctorDashboard() {
         .update({ 
           status: 'completed', 
           actual_end_time: new Date().toISOString() 
-        } as any)
+        } as never)
         .eq('id', currentPatient.id);
     }
 
@@ -239,7 +239,7 @@ export default function DoctorDashboard() {
       .update({ 
         status: 'in_progress', 
         actual_start_time: new Date().toISOString() 
-      } as any)
+      } as never)
       .eq('id', nextPatient.id);
 
     if (error) {
@@ -265,7 +265,7 @@ export default function DoctorDashboard() {
       .update({ 
         status: 'completed', 
         actual_end_time: new Date().toISOString() 
-      } as any)
+      } as never)
       .eq('id', currentPatient.id);
 
     if (error) {
@@ -285,7 +285,7 @@ export default function DoctorDashboard() {
 
     const { error } = await supabase
       .from('appointments')
-      .update({ status: 'no_show' } as any)
+      .update({ status: 'no_show' } as never)
       .eq('id', appointmentId);
 
     if (error) {
@@ -316,7 +316,7 @@ export default function DoctorDashboard() {
 
     const { error } = await supabase
       .from('appointments')
-      .update({ token_number: newToken } as any)
+      .update({ token_number: newToken } as never)
       .eq('id', appointmentId);
 
     if (error) {
@@ -340,7 +340,7 @@ export default function DoctorDashboard() {
     
     const { error } = await supabase
       .from('doctors')
-      .update({ is_available: !doctor.is_available } as any)
+      .update({ is_available: !doctor.is_available } as never)
       .eq('id', doctor.id);
 
     if (!error) {
