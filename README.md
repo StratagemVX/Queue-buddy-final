@@ -1,115 +1,99 @@
-# MediQueue — Hospital & Clinic Outpatient Queue Coordination Platform
+# QueueBuddy (`Queue-buddy-final`)
 
-> A real-time outpatient department (OPD) queue management system providing live digital tokens, predictive wait-time modeling, and dedicated Doctor and Admin workflow portals built with React 18, Vite, and Supabase.
+A React + TypeScript + Vite hospital/clinic appointment and queue management web application with Supabase SQL migrations and an Edge Function (`notify-patients`).
 
-[![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6.svg)](https://www.typescriptlang.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E.svg)](https://supabase.com/)
-[![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC.svg)](https://tailwindcss.com/)
+> **Status:** Canonical public repository (`npm run build` verified passing). Requires a configured Supabase project for live database, authentication, and Edge Function calls.
 
 ---
 
-## Executive Overview
+## Table of Contents
 
-MediQueue (`Queue-buddy-final`) is an enterprise-grade outpatient department (OPD) workflow coordination system engineered to eliminate physical hospital waiting room congestion. The platform replaces antiquated physical paper tokens with a synchronized digital queue infrastructure: patients monitor real-time token progression and algorithmic wait times on mobile devices, while medical personnel and administrators orchestrate patient transitions across specialized Doctor and Admin control dashboards.
-
----
-
-## Core Capabilities & Features
-
-### Implemented Production Features
-- **Dynamic Digital Token Dispensation:** Issues categorized consultation tokens (General OPD, Specialist Review, Emergency Priority).
-- **Predictive Wait-Time Engine (`src/hooks/useWaitTime.ts`):** Dynamically computes remaining wait durations based on active physician consultation throughput.
-- **Dedicated Doctor Consultation Portal (`src/pages/DoctorDashboard.tsx`):** Enables physicians to call the next patient, flag absent tokens, complete consultations, or transfer cases.
-- **Hospital Administration Control Center (`src/pages/AdminPanel.tsx`):** Real-time monitoring of active counters, doctor allocation, daily patient volume metrics, and department queues.
-- **Live WebSocket Synchronization:** Supabase PostgreSQL Realtime subscriptions broadcast instantaneous token changes without polling overhead.
-- **Production Database Schema:** Complete version-controlled SQL migration scripts (`supabase/migrations/20260112102000_admin_doctor_features.sql`).
+- [Overview](#overview)
+- [Implemented Routes](#implemented-routes)
+- [Supabase Backend](#supabase-backend)
+- [Project Structure](#project-structure)
+- [Setup & Run](#setup--run)
+- [Verification & Blockers](#verification--blockers)
+- [Attribution](#attribution)
 
 ---
 
-## System Architecture
+## Overview
 
-```mermaid
-flowchart TD
-    subgraph PatientApp["Patient Interface"]
-        TokenView[Live Digital Token View]
-        WaitTime[Wait Time Estimator Hook]
-    end
-
-    subgraph StaffApp["Medical Staff Interfaces"]
-        DoctorView[Doctor Dashboard - Patient Call & Complete]
-        AdminView[Admin OPD Panel - Department Throughput]
-    end
-
-    subgraph Backend["Cloud Backend (Supabase)"]
-        Postgres[(PostgreSQL Database)]
-        RealtimeEngine[WebSocket Realtime Broadcast Engine]
-        RLS[Row-Level Security Policies]
-    end
-
-    TokenView -->|Request Token| Postgres
-    DoctorView -->|Update Status: In Consultation| Postgres
-    AdminView -->|Configure Counters| Postgres
-    Postgres --> RLS
-    Postgres --> RealtimeEngine
-    RealtimeEngine -->|Broadcast Live Queue State| TokenView
-    RealtimeEngine -->|Broadcast Next Patient| DoctorView
-```
+`Queue-buddy-final` provides patient appointment booking, live queue status tracking, role-based authentication, a doctor dashboard, and an admin panel, backed by Supabase PostgreSQL migrations and the `notify-patients` Edge Function.
 
 ---
 
-## Directory Structure
+## Implemented Routes
+
+| Route | Component | Purpose |
+|---|---|---|
+| `/` | `src/pages/Index.tsx` | Landing page |
+| `/auth` | `src/pages/Auth.tsx` | Sign-in and registration |
+| `/departments` | `src/pages/Departments.tsx` | Browse clinical departments |
+| `/book/:departmentId` | `src/pages/BookAppointment.tsx` | Book an appointment for a department |
+| `/dashboard` | `src/pages/Dashboard.tsx` | Patient dashboard |
+| `/queue-status` | `src/pages/QueueStatus.tsx` | Live queue status view |
+| `/doctor` | `src/pages/DoctorDashboard.tsx` | Doctor queue & consultation dashboard |
+| `/admin` | `src/pages/AdminPanel.tsx` | Administrative management panel |
+| `*` | `src/pages/NotFound.tsx` | 404 fallback page |
+
+---
+
+## Supabase Backend
+
+- **Migrations (`supabase/migrations/`):** 4 SQL migration files including schema setup, admin/doctor features, and seed data.
+- **Edge Function (`supabase/functions/notify-patients/index.ts`):** Patient notification handler.
+
+---
+
+## Project Structure
 
 ```text
 Queue-buddy-final/
+├── public/
 ├── src/
 │   ├── components/
-│   │   ├── admin/           # Administrative department and counter controls
-│   │   ├── doctor/          # Doctor consultation caller and history
-│   │   ├── home/            # Public patient token generation and status viewer
-│   │   ├── layout/          # Application headers, navigation, and badges
-│   │   └── ui/              # Modular shadcn component abstractions
-│   ├── hooks/               # useWaitTime, useAuth, and queue subscription hooks
-│   ├── lib/                 # demoData, notifications, and seedData utilities
-│   ├── pages/               # AdminPanel, DoctorDashboard, Auth, and Patient Views
-│   └── integrations/        # Supabase database client and generated types
+│   ├── pages/              # Index, Auth, Departments, BookAppointment, Dashboard, QueueStatus, DoctorDashboard, AdminPanel, NotFound
+│   ├── App.tsx
+│   └── main.tsx
 ├── supabase/
-│   └── migrations/          # Version-controlled PostgreSQL migration schemas
-├── .env.example             # Clean environment variable specification
-└── README.md                # Master repository technical documentation
+│   ├── config.toml
+│   ├── functions/notify-patients/index.ts
+│   └── migrations/         # 4 SQL migrations
+├── package.json
+└── README.md
 ```
 
 ---
 
-## Setup & Installation
+## Setup & Run
 
 ```bash
-# Clone the repository
-git clone https://github.com/StratagemVX/Queue-buddy-final.git
-cd Queue-buddy-final
-
-# Install dependencies
-npm install
-
-# Start local server
+npm ci
+# Configure Supabase environment variables (.env) before running live flows
 npm run dev
 ```
 
----
-
-## Environment Configuration (`.env.example`)
-
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+Other scripts:
+```bash
+npm run build
+npm run lint
+npm run preview
 ```
 
 ---
 
-## Contributor Attribution & Profile
+## Verification & Blockers
 
-- **Lead Engineer:** Chethan Kumar B S (`StratagemVX`)
-- **Institution:** Department of Computer Science & Engineering, MVJ College of Engineering
+- `npm ci` — **Passed**
+- `npm run build` — **Passed** (`dist/` built in `19.88s`)
+- `npm run lint` — **Pre-existing failure** (`17` errors, `16` warnings, including `@typescript-eslint/no-require-imports` in `tailwind.config.ts`)
+- Live auth, booking, and Edge Function flows — **Blocked** in this audit without a linked Supabase project and environment keys.
+
+---
+
+## Attribution
+
+- **Author:** Chethan Kumar B S (`StratagemVX`)
 - **GitHub:** [https://github.com/StratagemVX](https://github.com/StratagemVX)
-- **Portfolio:** [https://chethan-kumar-portfolio.vercel.app/](https://chethan-kumar-portfolio.vercel.app/)
-- **LinkedIn:** [https://linkedin.com/in/chethan-kumar-b-s-781a002bb](https://linkedin.com/in/chethan-kumar-b-s-781a002bb)
